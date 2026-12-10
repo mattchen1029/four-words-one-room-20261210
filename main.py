@@ -26,8 +26,18 @@ def entry_path() -> str:
     return os.path.join(OUTPUT_DIR, OUTPUT_FILE)
 
 
+def validate_line(line: str) -> None:
+    """Fail loudly unless the line is exactly four words with no newline."""
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry line must not contain a newline")
+    words = line.split()
+    if len(words) != 4:
+        raise ValueError(f"entry line must be exactly four words, got {len(words)}")
+
+
 def write_entry(line: str = LINE) -> str:
     """Write the entry line to the output file and return its path."""
+    validate_line(line)
     path = entry_path()
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
